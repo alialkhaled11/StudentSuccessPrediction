@@ -1,11 +1,10 @@
-﻿
-# Öğrenci Başarı Tahmin Sistemi
+﻿# Öğrenci Başarı Tahmin Sistemi
 
 ## Proje Hakkında
 
 Bu proje, öğrencilerin akademik başarı durumlarını makine öğrenmesi kullanarak tahmin etmek amacıyla geliştirilmiştir.
 
-Sistem, öğrencilere ait çalışma süresi, devam oranı ve önceki not bilgilerini PostgreSQL veritabanından okuyarak başarı tahmini gerçekleştirir.
+Sistem, öğrencilerin çalışma süresi, devam oranı ve önceki not bilgilerini PostgreSQL veritabanından okuyarak başarı tahmini gerçekleştirir.
 
 ## Kullanılan Teknolojiler
 
@@ -20,7 +19,7 @@ Sistem, öğrencilere ait çalışma süresi, devam oranı ve önceki not bilgil
 ## Proje Mimarisi
 
 1. Öğrenci verileri PostgreSQL veritabanında saklanır.
-2. Python, verileri doğrudan PostgreSQL üzerinden okur.
+2. Python, verileri PostgreSQL üzerinden okur.
 3. Pandas ile veriler işlenir.
 4. Veriler eğitim ve test kümelerine ayrılır.
 5. Decision Tree algoritması kullanılarak model eğitilir.
@@ -52,7 +51,7 @@ Veri bölme oranları:
 | Recall | 0.8636 |
 | F1-score | 0.8444 |
 
-Bu sonuçlar, ağırlıklı olarak sentetik veriler kullanılarak elde edilmiştir. Gerçek öğrenci verileri üzerinde aynı performans garanti edilmez.
+Bu sonuçlar ağırlıklı olarak sentetik veriler kullanılarak elde edilmiştir. Gerçek öğrenci verileri üzerinde aynı performans garanti edilmez.
 
 ## Docker ile Kurulum ve Çalıştırma
 
@@ -73,14 +72,26 @@ $env:DB_PASSWORD = Read-Host "PostgreSQL password"
 
 ### 3. Docker ağını oluşturun
 
+Bu işlem yalnızca ilk kurulumda yapılır.
+
 ```powershell
 docker network create student-network
 ```
 
+Ağ zaten varsa bu adımı tekrar çalıştırmayın.
+
 ### 4. PostgreSQL konteynerini oluşturun
+
+Bu işlem de yalnızca ilk kurulumda yapılır.
 
 ```powershell
 docker run -d --name student-postgres --network student-network -e POSTGRES_USER=student -e POSTGRES_PASSWORD="$env:DB_PASSWORD" -e POSTGRES_DB=student_db -v student-data:/var/lib/postgresql/data postgres:17
+```
+
+Mevcut konteyneri yeniden başlatmak için:
+
+```powershell
+docker start student-postgres
 ```
 
 ### 5. Veritabanının hazır olduğunu kontrol edin
@@ -98,7 +109,7 @@ docker cp database.sql student-postgres:/tmp/database.sql
 docker exec student-postgres psql -U student -d student_db -v ON_ERROR_STOP=1 -f /tmp/database.sql
 ```
 
-Bu işlem yalnızca boş bir veritabanında yapılmalıdır.
+**Önemli:** Bu işlem yalnızca yeni ve boş bir veritabanında yapılmalıdır. Mevcut veritabanına tekrar uygulamayın.
 
 ### 7. Docker imajını oluşturun
 
@@ -109,7 +120,12 @@ docker build -t student-ai .
 ### 8. Uygulamayı çalıştırın
 
 ```powershell
-docker run --rm --network student-network -e DB_PASSWORD student-ai
+docker run --rm --network student-network `
+-e DB_HOST=student-postgres `
+-e DB_PORT=5432 `
+-e DB_NAME=student_db `
+-e DB_USER=student `
+-e DB_PASSWORD student-ai
 ```
 
 ### 9. Tahmin sonuçlarını kontrol edin
@@ -124,7 +140,7 @@ docker exec student-postgres psql -U student -d student_db -c "SELECT * FROM pre
 Remove-Item Env:DB_PASSWORD
 ```
 
-Sonraki çalıştırmalarda mevcut konteyneri başlatmak için `docker start student-postgres` komutunu kullanın. DB_PASSWORD ortam değişkenini yeniden tanımlayın ve uygulamayı çalıştırın.
+Sonraki çalıştırmalarda DB_PASSWORD değişkenini yeniden tanımlayın ve mevcut PostgreSQL konteynerini kullanın.
 
 ## Proje Dosyaları
 
@@ -134,5 +150,4 @@ Sonraki çalıştırmalarda mevcut konteyneri başlatmak için `docker start stu
 - .gitignore: Git tarafından takip edilmeyecek dosyalar.
 - mimari_diyagram.md: Proje mimarisinin Mermaid gösterimi.
 - mimari_diyagram.png: Proje mimarisi görseli.
-- database.sql: PostgreSQL tablo yapilari ve 210 ogrenciye ait ornek veri seti.
-
+- database.sql: PostgreSQL tablo yapıları ve 210 öğrenciye ait örnek veri seti.
