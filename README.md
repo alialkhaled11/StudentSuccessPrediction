@@ -1,4 +1,4 @@
-﻿# Öğrenci Başarı Tahmin Sistemi
+# Öğrenci Başarı Tahmin Sistemi
 
 ## Proje Hakkında
 
@@ -120,7 +120,7 @@ docker build -t student-ai .
 ### 8. Uygulamayı çalıştırın
 
 ```powershell
-docker run --rm --network student-network `
+docker run --rm --network student-network -p 5000:5000 `
 -e DB_HOST=student-postgres `
 -e DB_PORT=5432 `
 -e DB_NAME=student_db `
@@ -151,3 +151,7 @@ Sonraki çalıştırmalarda DB_PASSWORD değişkenini yeniden tanımlayın ve me
 - mimari_diyagram.md: Proje mimarisinin Mermaid gösterimi.
 - mimari_diyagram.png: Proje mimarisi görseli.
 - database.sql: PostgreSQL tablo yapıları ve 210 öğrenciye ait örnek veri seti.
+
+## Web Sayfasi
+
+Uygulama calistiktan sonra tarayicida **http://localhost:5000** adresini acin. Sayfada model metrikleri, karisiklik matrisi, yeni ogrenci tahmin formu ve predictions tablosu gorunur. Durdurmak icin terminalde Ctrl + C tuslarina basin.
